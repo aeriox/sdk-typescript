@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -49,19 +49,21 @@ export type SearchCardsRequest$Outbound = {
 export const SearchCardsRequest$outboundSchema: z.ZodMiniType<
   SearchCardsRequest$Outbound,
   SearchCardsRequest
-> = z.pipe(
-  z.object({
-    q: z.string(),
-    limit: z._default(z.int(), 20),
-    cardType: z.optional(z.string()),
-    minSimilarity: z._default(z.number(), 0),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      cardType: "card_type",
-      minSimilarity: "min_similarity",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      q: z.string(),
+      limit: z._default(z.int(), 20),
+      cardType: z.optional(z.string()),
+      minSimilarity: z._default(z.number(), 0),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        cardType: "card_type",
+        minSimilarity: "min_similarity",
+      });
+    }),
+  )
 );
 
 export function searchCardsRequestToJSON(
@@ -73,26 +75,29 @@ export function searchCardsRequestToJSON(
 }
 
 /** @internal */
-export const Item$inboundSchema: z.ZodMiniType<Item, unknown> = z.pipe(
-  z.object({
-    id: types.string(),
-    card_type: types.string(),
-    name: types.string(),
-    description: z.optional(z.nullable(types.string())),
-    preview_url: z.optional(z.nullable(types.string())),
-    thumb_url: z.optional(z.nullable(types.string())),
-    similarity: types.number(),
-    created_at: types.date(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "card_type": "cardType",
-      "preview_url": "previewUrl",
-      "thumb_url": "thumbUrl",
-      "created_at": "createdAt",
-    });
-  }),
-);
+export const Item$inboundSchema: z.ZodMiniType<Item, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        id: types.string(),
+        card_type: types.string(),
+        name: types.string(),
+        description: z.optional(z.nullable(types.string())),
+        preview_url: z.optional(z.nullable(types.string())),
+        thumb_url: z.optional(z.nullable(types.string())),
+        similarity: types.number(),
+        created_at: types.date(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "card_type": "cardType",
+          "preview_url": "previewUrl",
+          "thumb_url": "thumbUrl",
+          "created_at": "createdAt",
+        });
+      }),
+    )
+  );
 
 export function itemFromJSON(
   jsonString: string,
@@ -108,19 +113,21 @@ export function itemFromJSON(
 export const SearchCardsResponse$inboundSchema: z.ZodMiniType<
   SearchCardsResponse,
   unknown
-> = z.pipe(
-  z.object({
-    items: z.array(z.lazy(() => Item$inboundSchema)),
-    total: types.number(),
-    query_tokens: types.optional(types.number()),
-    query_doc_chars: types.optional(types.number()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "query_tokens": "queryTokens",
-      "query_doc_chars": "queryDocChars",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      items: z.array(z.lazy(() => Item$inboundSchema)),
+      total: types.number(),
+      query_tokens: types.optional(types.number()),
+      query_doc_chars: types.optional(types.number()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "query_tokens": "queryTokens",
+        "query_doc_chars": "queryDocChars",
+      });
+    }),
+  )
 );
 
 export function searchCardsResponseFromJSON(

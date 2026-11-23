@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../lib/schemas.js";
 
 export type PhonemeOverride = {
   from: string;
@@ -28,10 +29,12 @@ export type PhonemeOverride$Outbound = {
 export const PhonemeOverride$outboundSchema: z.ZodMiniType<
   PhonemeOverride$Outbound,
   PhonemeOverride
-> = z.object({
-  from: z.string(),
-  to: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    from: z.string(),
+    to: z.string(),
+  })
+);
 
 export function phonemeOverrideToJSON(
   phonemeOverride: PhonemeOverride,
@@ -52,23 +55,25 @@ export type GenerateAudioRequest$Outbound = {
 export const GenerateAudioRequest$outboundSchema: z.ZodMiniType<
   GenerateAudioRequest$Outbound,
   GenerateAudioRequest
-> = z.pipe(
-  z.object({
-    text: z.string(),
-    voiceId: z.optional(z.string()),
-    characterVoiceId: z.optional(z.string()),
-    model: z.optional(z.string()),
-    phonemeOverrides: z.optional(
-      z.array(z.lazy(() => PhonemeOverride$outboundSchema)),
-    ),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      voiceId: "voice_id",
-      characterVoiceId: "character_voice_id",
-      phonemeOverrides: "phoneme_overrides",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      text: z.string(),
+      voiceId: z.optional(z.string()),
+      characterVoiceId: z.optional(z.string()),
+      model: z.optional(z.string()),
+      phonemeOverrides: z.optional(
+        z.array(z.lazy(() => PhonemeOverride$outboundSchema)),
+      ),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        voiceId: "voice_id",
+        characterVoiceId: "character_voice_id",
+        phonemeOverrides: "phoneme_overrides",
+      });
+    }),
+  )
 );
 
 export function generateAudioRequestToJSON(

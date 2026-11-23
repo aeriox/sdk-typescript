@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import * as openEnums from "../types/enums.js";
 import { OpenEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
@@ -31,25 +31,28 @@ export type Prism = {
 export const CompatibleWith$inboundSchema: z.ZodMiniType<
   CompatibleWith,
   unknown
-> = openEnums.inboundSchema(CompatibleWith);
+> = /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(CompatibleWith));
 
 /** @internal */
-export const Prism$inboundSchema: z.ZodMiniType<Prism, unknown> = z.pipe(
-  z.object({
-    id: types.string(),
-    name: types.string(),
-    description: types.optional(types.string()),
-    category: types.string(),
-    compatible_with: z.array(CompatibleWith$inboundSchema),
-    preview_url: types.optional(types.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "compatible_with": "compatibleWith",
-      "preview_url": "previewUrl",
-    });
-  }),
-);
+export const Prism$inboundSchema: z.ZodMiniType<Prism, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        id: types.string(),
+        name: types.string(),
+        description: types.optional(types.string()),
+        category: types.string(),
+        compatible_with: z.array(CompatibleWith$inboundSchema),
+        preview_url: types.optional(types.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "compatible_with": "compatibleWith",
+          "preview_url": "previewUrl",
+        });
+      }),
+    )
+  );
 
 export function prismFromJSON(
   jsonString: string,

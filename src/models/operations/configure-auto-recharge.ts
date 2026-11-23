@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { smartUnion } from "../../types/smart-union.js";
@@ -44,20 +44,22 @@ export type RequestBody2$Outbound = {
 export const RequestBody2$outboundSchema: z.ZodMiniType<
   RequestBody2$Outbound,
   RequestBody2
-> = z.pipe(
-  z.object({
-    enabled: z.literal(true),
-    thresholdUsd: z.number(),
-    amountUsd: z.number(),
-    stripePaymentMethodId: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      thresholdUsd: "threshold_usd",
-      amountUsd: "amount_usd",
-      stripePaymentMethodId: "stripe_payment_method_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      enabled: z.literal(true),
+      thresholdUsd: z.number(),
+      amountUsd: z.number(),
+      stripePaymentMethodId: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        thresholdUsd: "threshold_usd",
+        amountUsd: "amount_usd",
+        stripePaymentMethodId: "stripe_payment_method_id",
+      });
+    }),
+  )
 );
 
 export function requestBody2ToJSON(requestBody2: RequestBody2): string {
@@ -73,9 +75,11 @@ export type RequestBody1$Outbound = {
 export const RequestBody1$outboundSchema: z.ZodMiniType<
   RequestBody1$Outbound,
   RequestBody1
-> = z.object({
-  enabled: z.literal(false),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    enabled: z.literal(false),
+  })
+);
 
 export function requestBody1ToJSON(requestBody1: RequestBody1): string {
   return JSON.stringify(RequestBody1$outboundSchema.parse(requestBody1));
@@ -90,10 +94,12 @@ export type ConfigureAutoRechargeRequest$Outbound =
 export const ConfigureAutoRechargeRequest$outboundSchema: z.ZodMiniType<
   ConfigureAutoRechargeRequest$Outbound,
   ConfigureAutoRechargeRequest
-> = smartUnion([
-  z.lazy(() => RequestBody2$outboundSchema),
-  z.lazy(() => RequestBody1$outboundSchema),
-]);
+> = /* @__PURE__ */ lazySchema$(() =>
+  smartUnion([
+    z.lazy(() => RequestBody2$outboundSchema),
+    z.lazy(() => RequestBody1$outboundSchema),
+  ])
+);
 
 export function configureAutoRechargeRequestToJSON(
   configureAutoRechargeRequest: ConfigureAutoRechargeRequest,
@@ -109,18 +115,20 @@ export function configureAutoRechargeRequestToJSON(
 export const ConfigureAutoRechargeResponse$inboundSchema: z.ZodMiniType<
   ConfigureAutoRechargeResponse,
   unknown
-> = z.pipe(
-  z.object({
-    enabled: types.boolean(),
-    threshold_usd: types.optional(types.number()),
-    amount_usd: types.optional(types.number()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "threshold_usd": "thresholdUsd",
-      "amount_usd": "amountUsd",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      enabled: types.boolean(),
+      threshold_usd: types.optional(types.number()),
+      amount_usd: types.optional(types.number()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "threshold_usd": "thresholdUsd",
+        "amount_usd": "amountUsd",
+      });
+    }),
+  )
 );
 
 export function configureAutoRechargeResponseFromJSON(

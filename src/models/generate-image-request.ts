@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../lib/schemas.js";
 import { ClosedEnum } from "../types/enums.js";
 
 export const AspectRatio = {
@@ -34,8 +35,8 @@ export type GenerateImageRequest = {
 };
 
 /** @internal */
-export const AspectRatio$outboundSchema: z.ZodMiniEnum<typeof AspectRatio> = z
-  .enum(AspectRatio);
+export const AspectRatio$outboundSchema: z.ZodMiniEnum<typeof AspectRatio> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(AspectRatio));
 
 /** @internal */
 export type Lora$Outbound = {
@@ -44,12 +45,13 @@ export type Lora$Outbound = {
 };
 
 /** @internal */
-export const Lora$outboundSchema: z.ZodMiniType<Lora$Outbound, Lora> = z.object(
-  {
-    path: z.string(),
-    scale: z.number(),
-  },
-);
+export const Lora$outboundSchema: z.ZodMiniType<Lora$Outbound, Lora> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      path: z.string(),
+      scale: z.number(),
+    })
+  );
 
 export function loraToJSON(lora: Lora): string {
   return JSON.stringify(Lora$outboundSchema.parse(lora));
@@ -73,28 +75,30 @@ export type GenerateImageRequest$Outbound = {
 export const GenerateImageRequest$outboundSchema: z.ZodMiniType<
   GenerateImageRequest$Outbound,
   GenerateImageRequest
-> = z.pipe(
-  z.object({
-    model: z.string(),
-    prompt: z.string(),
-    negativePrompt: z.optional(z.string()),
-    aspectRatio: z.optional(AspectRatio$outboundSchema),
-    resolution: z.optional(z.string()),
-    seedImageUrl: z.optional(z.string()),
-    loras: z.optional(z.array(z.lazy(() => Lora$outboundSchema))),
-    seed: z.optional(z.int()),
-    characterId: z.optional(z.string()),
-    prismId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      negativePrompt: "negative_prompt",
-      aspectRatio: "aspect_ratio",
-      seedImageUrl: "seed_image_url",
-      characterId: "character_id",
-      prismId: "prism_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      model: z.string(),
+      prompt: z.string(),
+      negativePrompt: z.optional(z.string()),
+      aspectRatio: z.optional(AspectRatio$outboundSchema),
+      resolution: z.optional(z.string()),
+      seedImageUrl: z.optional(z.string()),
+      loras: z.optional(z.array(z.lazy(() => Lora$outboundSchema))),
+      seed: z.optional(z.int()),
+      characterId: z.optional(z.string()),
+      prismId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        negativePrompt: "negative_prompt",
+        aspectRatio: "aspect_ratio",
+        seedImageUrl: "seed_image_url",
+        characterId: "character_id",
+        prismId: "prism_id",
+      });
+    }),
+  )
 );
 
 export function generateImageRequestToJSON(
