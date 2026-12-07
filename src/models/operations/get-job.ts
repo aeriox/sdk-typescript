@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 
 export type GetJobRequest = {
   id: string;
@@ -17,9 +18,11 @@ export type GetJobRequest$Outbound = {
 export const GetJobRequest$outboundSchema: z.ZodMiniType<
   GetJobRequest$Outbound,
   GetJobRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function getJobRequestToJSON(getJobRequest: GetJobRequest): string {
   return JSON.stringify(GetJobRequest$outboundSchema.parse(getJobRequest));

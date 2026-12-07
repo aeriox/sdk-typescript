@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -30,24 +30,26 @@ export type GetPricingResponse = {
 };
 
 /** @internal */
-export const Operation$inboundSchema: z.ZodMiniType<Operation, unknown> = z
-  .pipe(
-    z.object({
-      operation_id: types.string(),
-      model: types.string(),
-      provider: types.string(),
-      unit: types.string(),
-      price_usd_micros: types.number(),
-      price_usd: types.number(),
-      notes: z.optional(z.nullable(types.string())),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "operation_id": "operationId",
-        "price_usd_micros": "priceUsdMicros",
-        "price_usd": "priceUsd",
-      });
-    }),
+export const Operation$inboundSchema: z.ZodMiniType<Operation, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        operation_id: types.string(),
+        model: types.string(),
+        provider: types.string(),
+        unit: types.string(),
+        price_usd_micros: types.number(),
+        price_usd: types.number(),
+        notes: z.optional(z.nullable(types.string())),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "operation_id": "operationId",
+          "price_usd_micros": "priceUsdMicros",
+          "price_usd": "priceUsd",
+        });
+      }),
+    )
   );
 
 export function operationFromJSON(
@@ -64,19 +66,21 @@ export function operationFromJSON(
 export const GetPricingResponse$inboundSchema: z.ZodMiniType<
   GetPricingResponse,
   unknown
-> = z.pipe(
-  z.object({
-    currency: types.string(),
-    micros_per_unit: types.number(),
-    operations: z.array(z.lazy(() => Operation$inboundSchema)),
-    generated_at: types.date(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "micros_per_unit": "microsPerUnit",
-      "generated_at": "generatedAt",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      currency: types.string(),
+      micros_per_unit: types.number(),
+      operations: z.array(z.lazy(() => Operation$inboundSchema)),
+      generated_at: types.date(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "micros_per_unit": "microsPerUnit",
+        "generated_at": "generatedAt",
+      });
+    }),
+  )
 );
 
 export function getPricingResponseFromJSON(

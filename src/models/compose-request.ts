@@ -4,10 +4,14 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../lib/schemas.js";
 import { ClosedEnum } from "../types/enums.js";
 
 export type Segment = {
   assetId: string;
+  /**
+   * Position of this segment on the output timeline, in seconds. Each asset plays from its own start for `duration` seconds; segments are joined in array order.
+   */
   startTime: number;
   duration: number;
   effects?: { [k: string]: any } | undefined;
@@ -35,19 +39,21 @@ export type Segment$Outbound = {
 
 /** @internal */
 export const Segment$outboundSchema: z.ZodMiniType<Segment$Outbound, Segment> =
-  z.pipe(
-    z.object({
-      assetId: z.string(),
-      startTime: z.number(),
-      duration: z.number(),
-      effects: z.optional(z.record(z.string(), z.any())),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        assetId: "asset_id",
-        startTime: "start_time",
-      });
-    }),
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        assetId: z.string(),
+        startTime: z.number(),
+        duration: z.number(),
+        effects: z.optional(z.record(z.string(), z.any())),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          assetId: "asset_id",
+          startTime: "start_time",
+        });
+      }),
+    )
   );
 
 export function segmentToJSON(segment: Segment): string {
@@ -55,8 +61,8 @@ export function segmentToJSON(segment: Segment): string {
 }
 
 /** @internal */
-export const OutputFormat$outboundSchema: z.ZodMiniEnum<typeof OutputFormat> = z
-  .enum(OutputFormat);
+export const OutputFormat$outboundSchema: z.ZodMiniEnum<typeof OutputFormat> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(OutputFormat));
 
 /** @internal */
 export type ComposeRequest$Outbound = {
@@ -69,18 +75,20 @@ export type ComposeRequest$Outbound = {
 export const ComposeRequest$outboundSchema: z.ZodMiniType<
   ComposeRequest$Outbound,
   ComposeRequest
-> = z.pipe(
-  z.object({
-    segments: z.array(z.lazy(() => Segment$outboundSchema)),
-    outputResolution: z._default(z.string(), "1080p"),
-    outputFormat: z._default(OutputFormat$outboundSchema, "mp4"),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      outputResolution: "output_resolution",
-      outputFormat: "output_format",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      segments: z.array(z.lazy(() => Segment$outboundSchema)),
+      outputResolution: z._default(z.string(), "1080p"),
+      outputFormat: z._default(OutputFormat$outboundSchema, "mp4"),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        outputResolution: "output_resolution",
+        outputFormat: "output_format",
+      });
+    }),
+  )
 );
 
 export function composeRequestToJSON(composeRequest: ComposeRequest): string {

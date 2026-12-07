@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 export const TokenTypeHint = {
@@ -20,7 +21,7 @@ export type OauthRevokeRequest = {
 
 /** @internal */
 export const TokenTypeHint$outboundSchema: z.ZodMiniEnum<typeof TokenTypeHint> =
-  z.enum(TokenTypeHint);
+  /* @__PURE__ */ lazySchema$(() => z.enum(TokenTypeHint));
 
 /** @internal */
 export type OauthRevokeRequest$Outbound = {
@@ -33,18 +34,20 @@ export type OauthRevokeRequest$Outbound = {
 export const OauthRevokeRequest$outboundSchema: z.ZodMiniType<
   OauthRevokeRequest$Outbound,
   OauthRevokeRequest
-> = z.pipe(
-  z.object({
-    token: z.string(),
-    tokenTypeHint: z.optional(TokenTypeHint$outboundSchema),
-    clientId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      tokenTypeHint: "token_type_hint",
-      clientId: "client_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      token: z.string(),
+      tokenTypeHint: z.optional(TokenTypeHint$outboundSchema),
+      clientId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        tokenTypeHint: "token_type_hint",
+        clientId: "client_id",
+      });
+    }),
+  )
 );
 
 export function oauthRevokeRequestToJSON(

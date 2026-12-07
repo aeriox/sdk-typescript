@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 
 export const ResponseType = {
@@ -27,13 +28,13 @@ export type OauthAuthorizeRequest = {
 };
 
 /** @internal */
-export const ResponseType$outboundSchema: z.ZodMiniEnum<typeof ResponseType> = z
-  .enum(ResponseType);
+export const ResponseType$outboundSchema: z.ZodMiniEnum<typeof ResponseType> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(ResponseType));
 
 /** @internal */
 export const CodeChallengeMethod$outboundSchema: z.ZodMiniEnum<
   typeof CodeChallengeMethod
-> = z.enum(CodeChallengeMethod);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(CodeChallengeMethod));
 
 /** @internal */
 export type OauthAuthorizeRequest$Outbound = {
@@ -50,25 +51,27 @@ export type OauthAuthorizeRequest$Outbound = {
 export const OauthAuthorizeRequest$outboundSchema: z.ZodMiniType<
   OauthAuthorizeRequest$Outbound,
   OauthAuthorizeRequest
-> = z.pipe(
-  z.object({
-    responseType: ResponseType$outboundSchema,
-    clientId: z.string(),
-    redirectUri: z.string(),
-    codeChallenge: z.string(),
-    codeChallengeMethod: CodeChallengeMethod$outboundSchema,
-    scope: z.optional(z.string()),
-    state: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      responseType: "response_type",
-      clientId: "client_id",
-      redirectUri: "redirect_uri",
-      codeChallenge: "code_challenge",
-      codeChallengeMethod: "code_challenge_method",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      responseType: ResponseType$outboundSchema,
+      clientId: z.string(),
+      redirectUri: z.string(),
+      codeChallenge: z.string(),
+      codeChallengeMethod: CodeChallengeMethod$outboundSchema,
+      scope: z.optional(z.string()),
+      state: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        responseType: "response_type",
+        clientId: "client_id",
+        redirectUri: "redirect_uri",
+        codeChallenge: "code_challenge",
+        codeChallengeMethod: "code_challenge_method",
+      });
+    }),
+  )
 );
 
 export function oauthAuthorizeRequestToJSON(
