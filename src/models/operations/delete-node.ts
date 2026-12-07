@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -30,9 +30,11 @@ export type DeleteNodeRequest$Outbound = {
 export const DeleteNodeRequest$outboundSchema: z.ZodMiniType<
   DeleteNodeRequest$Outbound,
   DeleteNodeRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function deleteNodeRequestToJSON(
   deleteNodeRequest: DeleteNodeRequest,
@@ -46,16 +48,18 @@ export function deleteNodeRequestToJSON(
 export const DeleteNodeResponse$inboundSchema: z.ZodMiniType<
   DeleteNodeResponse,
   unknown
-> = z.pipe(
-  z.object({
-    ok: types.boolean(),
-    soft_deleted: types.boolean(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "soft_deleted": "softDeleted",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      ok: types.boolean(),
+      soft_deleted: types.boolean(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "soft_deleted": "softDeleted",
+      });
+    }),
+  )
 );
 
 export function deleteNodeResponseFromJSON(

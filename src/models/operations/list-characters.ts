@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -33,10 +33,12 @@ export type ListCharactersRequest$Outbound = {
 export const ListCharactersRequest$outboundSchema: z.ZodMiniType<
   ListCharactersRequest$Outbound,
   ListCharactersRequest
-> = z.object({
-  limit: z._default(z.int(), 20),
-  cursor: z.optional(z.string()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    limit: z._default(z.int(), 20),
+    cursor: z.optional(z.string()),
+  })
+);
 
 export function listCharactersRequestToJSON(
   listCharactersRequest: ListCharactersRequest,
@@ -50,16 +52,18 @@ export function listCharactersRequestToJSON(
 export const ListCharactersResponse$inboundSchema: z.ZodMiniType<
   ListCharactersResponse,
   unknown
-> = z.pipe(
-  z.object({
-    data: z.array(models.Character$inboundSchema),
-    next_cursor: z.optional(z.nullable(types.string())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "next_cursor": "nextCursor",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      data: z.array(models.Character$inboundSchema),
+      next_cursor: z.optional(z.nullable(types.string())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "next_cursor": "nextCursor",
+      });
+    }),
+  )
 );
 
 export function listCharactersResponseFromJSON(

@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
 
@@ -28,9 +28,11 @@ export type GetNodeRequest$Outbound = {
 export const GetNodeRequest$outboundSchema: z.ZodMiniType<
   GetNodeRequest$Outbound,
   GetNodeRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function getNodeRequestToJSON(getNodeRequest: GetNodeRequest): string {
   return JSON.stringify(GetNodeRequest$outboundSchema.parse(getNodeRequest));
@@ -40,10 +42,12 @@ export function getNodeRequestToJSON(getNodeRequest: GetNodeRequest): string {
 export const GetNodeResponse$inboundSchema: z.ZodMiniType<
   GetNodeResponse,
   unknown
-> = z.object({
-  node: z.record(z.string(), z.any()),
-  edges: z.array(z.record(z.string(), z.any())),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    node: z.record(z.string(), z.any()),
+    edges: z.array(z.record(z.string(), z.any())),
+  })
+);
 
 export function getNodeResponseFromJSON(
   jsonString: string,
