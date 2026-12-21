@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -32,7 +32,7 @@ export type ListPrismsResponse = {
 /** @internal */
 export const CompatibleWith$outboundSchema: z.ZodMiniEnum<
   typeof CompatibleWith
-> = z.enum(CompatibleWith);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(CompatibleWith));
 
 /** @internal */
 export type ListPrismsRequest$Outbound = {
@@ -44,16 +44,18 @@ export type ListPrismsRequest$Outbound = {
 export const ListPrismsRequest$outboundSchema: z.ZodMiniType<
   ListPrismsRequest$Outbound,
   ListPrismsRequest
-> = z.pipe(
-  z.object({
-    category: z.optional(z.string()),
-    compatibleWith: z.optional(CompatibleWith$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      compatibleWith: "compatible_with",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      category: z.optional(z.string()),
+      compatibleWith: z.optional(CompatibleWith$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        compatibleWith: "compatible_with",
+      });
+    }),
+  )
 );
 
 export function listPrismsRequestToJSON(
@@ -68,9 +70,11 @@ export function listPrismsRequestToJSON(
 export const ListPrismsResponse$inboundSchema: z.ZodMiniType<
   ListPrismsResponse,
   unknown
-> = z.object({
-  data: z.array(models.Prism$inboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    data: z.array(models.Prism$inboundSchema),
+  })
+);
 
 export function listPrismsResponseFromJSON(
   jsonString: string,

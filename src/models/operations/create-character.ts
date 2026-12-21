@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import * as openEnums from "../../types/enums.js";
 import { OpenEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
@@ -79,17 +79,19 @@ export type CreateCharacterRequest$Outbound = {
 export const CreateCharacterRequest$outboundSchema: z.ZodMiniType<
   CreateCharacterRequest$Outbound,
   CreateCharacterRequest
-> = z.pipe(
-  z.object({
-    name: z.string(),
-    imageUrls: z.array(z.string()),
-    attributes: z.optional(z.record(z.string(), z.any())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      imageUrls: "image_urls",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      name: z.string(),
+      imageUrls: z.array(z.string()),
+      attributes: z.optional(z.record(z.string(), z.any())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        imageUrls: "image_urls",
+      });
+    }),
+  )
 );
 
 export function createCharacterRequestToJSON(
@@ -101,22 +103,26 @@ export function createCharacterRequestToJSON(
 }
 
 /** @internal */
-export const Type$inboundSchema: z.ZodMiniType<Type, unknown> = openEnums
-  .inboundSchema(Type);
+export const Type$inboundSchema: z.ZodMiniType<Type, unknown> =
+  /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(Type));
 
 /** @internal */
 export const CreateCharacterStatus$inboundSchema: z.ZodMiniType<
   CreateCharacterStatus,
   unknown
-> = openEnums.inboundSchema(CreateCharacterStatus);
+> = /* @__PURE__ */ lazySchema$(() =>
+  openEnums.inboundSchema(CreateCharacterStatus)
+);
 
 /** @internal */
-export const ErrorError$inboundSchema: z.ZodMiniType<ErrorError, unknown> = z
-  .object({
-    code: types.string(),
-    message: types.optional(types.string()),
-    details: types.optional(z.record(z.string(), z.any())),
-  });
+export const ErrorError$inboundSchema: z.ZodMiniType<ErrorError, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      code: types.string(),
+      message: types.optional(types.string()),
+      details: types.optional(z.record(z.string(), z.any())),
+    })
+  );
 
 export function errorErrorFromJSON(
   jsonString: string,
@@ -129,9 +135,12 @@ export function errorErrorFromJSON(
 }
 
 /** @internal */
-export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> = z.object({
-  error: z.lazy(() => ErrorError$inboundSchema),
-});
+export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      error: z.lazy(() => ErrorError$inboundSchema),
+    })
+  );
 
 export function errorFromJSON(
   jsonString: string,
@@ -147,34 +156,36 @@ export function errorFromJSON(
 export const CreateCharacterResponse$inboundSchema: z.ZodMiniType<
   CreateCharacterResponse,
   unknown
-> = z.pipe(
-  z.object({
-    job_id: types.string(),
-    type: Type$inboundSchema,
-    status: CreateCharacterStatus$inboundSchema,
-    progress_pct: z.optional(z.nullable(types.number())),
-    estimated_cost_usd: z.optional(z.nullable(types.number())),
-    charged_cost_usd: z.optional(z.nullable(types.number())),
-    output_urls: z.optional(z.nullable(z.array(types.string()))),
-    error: z.optional(z.nullable(z.lazy(() => ErrorT$inboundSchema))),
-    created_at: types.date(),
-    completed_at: z.optional(z.nullable(types.date())),
-    prism_id: types.optional(types.string()),
-    character_id: types.optional(types.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "job_id": "jobId",
-      "progress_pct": "progressPct",
-      "estimated_cost_usd": "estimatedCostUsd",
-      "charged_cost_usd": "chargedCostUsd",
-      "output_urls": "outputUrls",
-      "created_at": "createdAt",
-      "completed_at": "completedAt",
-      "prism_id": "prismId",
-      "character_id": "characterId",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      job_id: types.string(),
+      type: Type$inboundSchema,
+      status: CreateCharacterStatus$inboundSchema,
+      progress_pct: z.optional(z.nullable(types.number())),
+      estimated_cost_usd: z.optional(z.nullable(types.number())),
+      charged_cost_usd: z.optional(z.nullable(types.number())),
+      output_urls: z.optional(z.nullable(z.array(types.string()))),
+      error: z.optional(z.nullable(z.lazy(() => ErrorT$inboundSchema))),
+      created_at: types.date(),
+      completed_at: z.optional(z.nullable(types.date())),
+      prism_id: types.optional(types.string()),
+      character_id: types.optional(types.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "job_id": "jobId",
+        "progress_pct": "progressPct",
+        "estimated_cost_usd": "estimatedCostUsd",
+        "charged_cost_usd": "chargedCostUsd",
+        "output_urls": "outputUrls",
+        "created_at": "createdAt",
+        "completed_at": "completedAt",
+        "prism_id": "prismId",
+        "character_id": "characterId",
+      });
+    }),
+  )
 );
 
 export function createCharacterResponseFromJSON(

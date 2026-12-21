@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
@@ -42,9 +42,8 @@ export type OauthTokenResponse = {
 };
 
 /** @internal */
-export const GrantType$outboundSchema: z.ZodMiniEnum<typeof GrantType> = z.enum(
-  GrantType,
-);
+export const GrantType$outboundSchema: z.ZodMiniEnum<typeof GrantType> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(GrantType));
 
 /** @internal */
 export type OauthTokenRequest$Outbound = {
@@ -60,24 +59,26 @@ export type OauthTokenRequest$Outbound = {
 export const OauthTokenRequest$outboundSchema: z.ZodMiniType<
   OauthTokenRequest$Outbound,
   OauthTokenRequest
-> = z.pipe(
-  z.object({
-    grantType: GrantType$outboundSchema,
-    code: z.optional(z.string()),
-    redirectUri: z.optional(z.string()),
-    codeVerifier: z.optional(z.string()),
-    refreshToken: z.optional(z.string()),
-    clientId: z.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      grantType: "grant_type",
-      redirectUri: "redirect_uri",
-      codeVerifier: "code_verifier",
-      refreshToken: "refresh_token",
-      clientId: "client_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      grantType: GrantType$outboundSchema,
+      code: z.optional(z.string()),
+      redirectUri: z.optional(z.string()),
+      codeVerifier: z.optional(z.string()),
+      refreshToken: z.optional(z.string()),
+      clientId: z.string(),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        grantType: "grant_type",
+        redirectUri: "redirect_uri",
+        codeVerifier: "code_verifier",
+        refreshToken: "refresh_token",
+        clientId: "client_id",
+      });
+    }),
+  )
 );
 
 export function oauthTokenRequestToJSON(
@@ -89,30 +90,31 @@ export function oauthTokenRequestToJSON(
 }
 
 /** @internal */
-export const TokenType$inboundSchema: z.ZodMiniEnum<typeof TokenType> = z.enum(
-  TokenType,
-);
+export const TokenType$inboundSchema: z.ZodMiniEnum<typeof TokenType> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(TokenType));
 
 /** @internal */
 export const OauthTokenResponse$inboundSchema: z.ZodMiniType<
   OauthTokenResponse,
   unknown
-> = z.pipe(
-  z.object({
-    access_token: types.string(),
-    token_type: TokenType$inboundSchema,
-    expires_in: types.number(),
-    refresh_token: z.optional(z.nullable(types.string())),
-    scope: types.optional(types.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "access_token": "accessToken",
-      "token_type": "tokenType",
-      "expires_in": "expiresIn",
-      "refresh_token": "refreshToken",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      access_token: types.string(),
+      token_type: TokenType$inboundSchema,
+      expires_in: types.number(),
+      refresh_token: z.optional(z.nullable(types.string())),
+      scope: types.optional(types.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "access_token": "accessToken",
+        "token_type": "tokenType",
+        "expires_in": "expiresIn",
+        "refresh_token": "refreshToken",
+      });
+    }),
+  )
 );
 
 export function oauthTokenResponseFromJSON(
