@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import { Result as SafeParseResult } from "../types/fp.js";
 import * as types from "../types/primitives.js";
 import { SDKValidationError } from "./errors/sdk-validation-error.js";
@@ -15,11 +15,14 @@ export type ErrorT = {
 };
 
 /** @internal */
-export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> = z.object({
-  code: types.string(),
-  message: types.optional(types.string()),
-  details: types.optional(z.record(z.string(), z.any())),
-});
+export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      code: types.string(),
+      message: types.optional(types.string()),
+      details: types.optional(z.record(z.string(), z.any())),
+    })
+  );
 
 export function errorFromJSON(
   jsonString: string,

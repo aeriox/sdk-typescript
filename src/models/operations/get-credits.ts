@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -28,18 +28,21 @@ export type GetCreditsResponse = {
 };
 
 /** @internal */
-export const Credits$inboundSchema: z.ZodMiniType<Credits, unknown> = z.pipe(
-  z.object({
-    balance: types.optional(types.number()),
-    monthly_grant: types.optional(types.number()),
-    purchased: types.optional(types.number()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "monthly_grant": "monthlyGrant",
-    });
-  }),
-);
+export const Credits$inboundSchema: z.ZodMiniType<Credits, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        balance: types.optional(types.number()),
+        monthly_grant: types.optional(types.number()),
+        purchased: types.optional(types.number()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "monthly_grant": "monthlyGrant",
+        });
+      }),
+    )
+  );
 
 export function creditsFromJSON(
   jsonString: string,
@@ -55,21 +58,23 @@ export function creditsFromJSON(
 export const GetCreditsResponse$inboundSchema: z.ZodMiniType<
   GetCreditsResponse,
   unknown
-> = z.pipe(
-  z.object({
-    plan: types.string(),
-    credits: z.lazy(() => Credits$inboundSchema),
-    image: types.optional(z.record(z.string(), z.any())),
-    video: types.optional(z.record(z.string(), z.any())),
-    api_key_24h_spend_usd: types.optional(types.number()),
-    api_key_daily_cap_usd: z.optional(z.nullable(types.number())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "api_key_24h_spend_usd": "apiKey24hSpendUsd",
-      "api_key_daily_cap_usd": "apiKeyDailyCapUsd",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      plan: types.string(),
+      credits: z.lazy(() => Credits$inboundSchema),
+      image: types.optional(z.record(z.string(), z.any())),
+      video: types.optional(z.record(z.string(), z.any())),
+      api_key_24h_spend_usd: types.optional(types.number()),
+      api_key_daily_cap_usd: z.optional(z.nullable(types.number())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "api_key_24h_spend_usd": "apiKey24hSpendUsd",
+        "api_key_daily_cap_usd": "apiKeyDailyCapUsd",
+      });
+    }),
+  )
 );
 
 export function getCreditsResponseFromJSON(

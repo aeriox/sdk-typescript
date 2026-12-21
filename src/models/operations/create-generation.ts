@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import * as openEnums from "../../types/enums.js";
 import { ClosedEnum, OpenEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
@@ -73,12 +73,13 @@ export type Lora$Outbound = {
 };
 
 /** @internal */
-export const Lora$outboundSchema: z.ZodMiniType<Lora$Outbound, Lora> = z.object(
-  {
-    path: z.string(),
-    scale: z.number(),
-  },
-);
+export const Lora$outboundSchema: z.ZodMiniType<Lora$Outbound, Lora> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      path: z.string(),
+      scale: z.number(),
+    })
+  );
 
 export function loraToJSON(lora: Lora): string {
   return JSON.stringify(Lora$outboundSchema.parse(lora));
@@ -101,26 +102,28 @@ export type CreateGenerationRequest$Outbound = {
 export const CreateGenerationRequest$outboundSchema: z.ZodMiniType<
   CreateGenerationRequest$Outbound,
   CreateGenerationRequest
-> = z.pipe(
-  z.object({
-    model: z.string(),
-    prompt: z.string(),
-    negativePrompt: z.optional(z.string()),
-    aspectRatio: z.optional(z.string()),
-    resolution: z.optional(z.string()),
-    duration: z.optional(z.int()),
-    withAudio: z.optional(z.boolean()),
-    seedImageUrl: z.optional(z.string()),
-    loras: z.optional(z.array(z.lazy(() => Lora$outboundSchema))),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      negativePrompt: "negative_prompt",
-      aspectRatio: "aspect_ratio",
-      withAudio: "with_audio",
-      seedImageUrl: "seed_image_url",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      model: z.string(),
+      prompt: z.string(),
+      negativePrompt: z.optional(z.string()),
+      aspectRatio: z.optional(z.string()),
+      resolution: z.optional(z.string()),
+      duration: z.optional(z.int()),
+      withAudio: z.optional(z.boolean()),
+      seedImageUrl: z.optional(z.string()),
+      loras: z.optional(z.array(z.lazy(() => Lora$outboundSchema))),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        negativePrompt: "negative_prompt",
+        aspectRatio: "aspect_ratio",
+        withAudio: "with_audio",
+        seedImageUrl: "seed_image_url",
+      });
+    }),
+  )
 );
 
 export function createGenerationRequestToJSON(
@@ -134,26 +137,31 @@ export function createGenerationRequestToJSON(
 /** @internal */
 export const CreateGenerationStatus$inboundSchema: z.ZodMiniEnum<
   typeof CreateGenerationStatus
-> = z.enum(CreateGenerationStatus);
+> = /* @__PURE__ */ lazySchema$(() => z.enum(CreateGenerationStatus));
 
 /** @internal */
 export const CreateGenerationKind$inboundSchema: z.ZodMiniType<
   CreateGenerationKind,
   unknown
-> = openEnums.inboundSchema(CreateGenerationKind);
+> = /* @__PURE__ */ lazySchema$(() =>
+  openEnums.inboundSchema(CreateGenerationKind)
+);
 
 /** @internal */
-export const Cost$inboundSchema: z.ZodMiniType<Cost, unknown> = z.pipe(
-  z.object({
-    usd_micros: types.optional(types.number()),
-    usd: types.optional(types.number()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "usd_micros": "usdMicros",
-    });
-  }),
-);
+export const Cost$inboundSchema: z.ZodMiniType<Cost, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        usd_micros: types.optional(types.number()),
+        usd: types.optional(types.number()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "usd_micros": "usdMicros",
+        });
+      }),
+    )
+  );
 
 export function costFromJSON(
   jsonString: string,
@@ -169,25 +177,27 @@ export function costFromJSON(
 export const CreateGenerationResponseBody$inboundSchema: z.ZodMiniType<
   CreateGenerationResponseBody,
   unknown
-> = z.pipe(
-  z.object({
-    generation_id: types.nullable(types.string()),
-    provider_request_id: z.optional(z.nullable(types.string())),
-    status: CreateGenerationStatus$inboundSchema,
-    model: types.string(),
-    kind: types.optional(CreateGenerationKind$inboundSchema),
-    credits_charged: types.optional(types.number()),
-    cost: types.optional(z.lazy(() => Cost$inboundSchema)),
-    poll_url: z.optional(z.nullable(types.string())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "generation_id": "generationId",
-      "provider_request_id": "providerRequestId",
-      "credits_charged": "creditsCharged",
-      "poll_url": "pollUrl",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      generation_id: types.nullable(types.string()),
+      provider_request_id: z.optional(z.nullable(types.string())),
+      status: CreateGenerationStatus$inboundSchema,
+      model: types.string(),
+      kind: types.optional(CreateGenerationKind$inboundSchema),
+      credits_charged: types.optional(types.number()),
+      cost: types.optional(z.lazy(() => Cost$inboundSchema)),
+      poll_url: z.optional(z.nullable(types.string())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "generation_id": "generationId",
+        "provider_request_id": "providerRequestId",
+        "credits_charged": "creditsCharged",
+        "poll_url": "pollUrl",
+      });
+    }),
+  )
 );
 
 export function createGenerationResponseBodyFromJSON(
@@ -204,17 +214,19 @@ export function createGenerationResponseBodyFromJSON(
 export const CreateGenerationResponse$inboundSchema: z.ZodMiniType<
   CreateGenerationResponse,
   unknown
-> = z.pipe(
-  z.object({
-    Headers: z._default(z.record(z.string(), z.array(z.string())), {}),
-    Result: z.lazy(() => CreateGenerationResponseBody$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "Headers": "headers",
-      "Result": "result",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      Headers: z._default(z.record(z.string(), z.array(z.string())), {}),
+      Result: z.lazy(() => CreateGenerationResponseBody$inboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "Headers": "headers",
+        "Result": "result",
+      });
+    }),
+  )
 );
 
 export function createGenerationResponseFromJSON(

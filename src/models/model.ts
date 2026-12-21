@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import * as openEnums from "../types/enums.js";
 import { OpenEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
@@ -34,30 +34,33 @@ export type Model = {
 
 /** @internal */
 export const ModelType$inboundSchema: z.ZodMiniType<ModelType, unknown> =
-  openEnums.inboundSchema(ModelType);
+  /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(ModelType));
 
 /** @internal */
-export const Model$inboundSchema: z.ZodMiniType<Model, unknown> = z.pipe(
-  z.object({
-    model_id: types.string(),
-    type: ModelType$inboundSchema,
-    provider: types.string(),
-    max_resolution: z.optional(z.nullable(types.string())),
-    max_duration_s: z.optional(z.nullable(types.number())),
-    supports_audio: types.optional(types.boolean()),
-    cost_usd_per_unit: types.number(),
-    unit: types.string(),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "model_id": "modelId",
-      "max_resolution": "maxResolution",
-      "max_duration_s": "maxDurationS",
-      "supports_audio": "supportsAudio",
-      "cost_usd_per_unit": "costUsdPerUnit",
-    });
-  }),
-);
+export const Model$inboundSchema: z.ZodMiniType<Model, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        model_id: types.string(),
+        type: ModelType$inboundSchema,
+        provider: types.string(),
+        max_resolution: z.optional(z.nullable(types.string())),
+        max_duration_s: z.optional(z.nullable(types.number())),
+        supports_audio: types.optional(types.boolean()),
+        cost_usd_per_unit: types.number(),
+        unit: types.string(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "model_id": "modelId",
+          "max_resolution": "maxResolution",
+          "max_duration_s": "maxDurationS",
+          "supports_audio": "supportsAudio",
+          "cost_usd_per_unit": "costUsdPerUnit",
+        });
+      }),
+    )
+  );
 
 export function modelFromJSON(
   jsonString: string,
