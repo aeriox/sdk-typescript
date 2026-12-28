@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import * as openEnums from "../types/enums.js";
 import { OpenEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
@@ -59,22 +59,24 @@ export type Job = {
 };
 
 /** @internal */
-export const JobType$inboundSchema: z.ZodMiniType<JobType, unknown> = openEnums
-  .inboundSchema(JobType);
+export const JobType$inboundSchema: z.ZodMiniType<JobType, unknown> =
+  /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(JobType));
 
 /** @internal */
 export const JobStatus$inboundSchema: z.ZodMiniType<JobStatus, unknown> =
-  openEnums.inboundSchema(JobStatus);
+  /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(JobStatus));
 
 /** @internal */
 export const JobErrorError$inboundSchema: z.ZodMiniType<
   JobErrorError,
   unknown
-> = z.object({
-  code: types.string(),
-  message: types.optional(types.string()),
-  details: types.optional(z.record(z.string(), z.any())),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    code: types.string(),
+    message: types.optional(types.string()),
+    details: types.optional(z.record(z.string(), z.any())),
+  })
+);
 
 export function jobErrorErrorFromJSON(
   jsonString: string,
@@ -87,10 +89,12 @@ export function jobErrorErrorFromJSON(
 }
 
 /** @internal */
-export const JobError$inboundSchema: z.ZodMiniType<JobError, unknown> = z
-  .object({
-    error: z.lazy(() => JobErrorError$inboundSchema),
-  });
+export const JobError$inboundSchema: z.ZodMiniType<JobError, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.object({
+      error: z.lazy(() => JobErrorError$inboundSchema),
+    })
+  );
 
 export function jobErrorFromJSON(
   jsonString: string,
@@ -103,33 +107,36 @@ export function jobErrorFromJSON(
 }
 
 /** @internal */
-export const Job$inboundSchema: z.ZodMiniType<Job, unknown> = z.pipe(
-  z.object({
-    job_id: types.string(),
-    type: JobType$inboundSchema,
-    status: JobStatus$inboundSchema,
-    progress_pct: z.optional(z.nullable(types.number())),
-    estimated_cost_usd: z.optional(z.nullable(types.number())),
-    charged_cost_usd: z.optional(z.nullable(types.number())),
-    output_urls: z.optional(z.nullable(z.array(types.string()))),
-    error: z.optional(z.nullable(z.lazy(() => JobError$inboundSchema))),
-    created_at: types.date(),
-    completed_at: z.optional(z.nullable(types.date())),
-    prism_id: types.optional(types.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "job_id": "jobId",
-      "progress_pct": "progressPct",
-      "estimated_cost_usd": "estimatedCostUsd",
-      "charged_cost_usd": "chargedCostUsd",
-      "output_urls": "outputUrls",
-      "created_at": "createdAt",
-      "completed_at": "completedAt",
-      "prism_id": "prismId",
-    });
-  }),
-);
+export const Job$inboundSchema: z.ZodMiniType<Job, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        job_id: types.string(),
+        type: JobType$inboundSchema,
+        status: JobStatus$inboundSchema,
+        progress_pct: z.optional(z.nullable(types.number())),
+        estimated_cost_usd: z.optional(z.nullable(types.number())),
+        charged_cost_usd: z.optional(z.nullable(types.number())),
+        output_urls: z.optional(z.nullable(z.array(types.string()))),
+        error: z.optional(z.nullable(z.lazy(() => JobError$inboundSchema))),
+        created_at: types.date(),
+        completed_at: z.optional(z.nullable(types.date())),
+        prism_id: types.optional(types.string()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "job_id": "jobId",
+          "progress_pct": "progressPct",
+          "estimated_cost_usd": "estimatedCostUsd",
+          "charged_cost_usd": "chargedCostUsd",
+          "output_urls": "outputUrls",
+          "created_at": "createdAt",
+          "completed_at": "completedAt",
+          "prism_id": "prismId",
+        });
+      }),
+    )
+  );
 
 export function jobFromJSON(
   jsonString: string,

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
 
@@ -45,21 +45,24 @@ export type Edge$Outbound = {
 };
 
 /** @internal */
-export const Edge$outboundSchema: z.ZodMiniType<Edge$Outbound, Edge> = z.pipe(
-  z.object({
-    toCardId: z.optional(z.string()),
-    toNodeId: z.optional(z.string()),
-    edgeType: z.string(),
-    attributes: z.optional(z.record(z.string(), z.any())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      toCardId: "to_card_id",
-      toNodeId: "to_node_id",
-      edgeType: "edge_type",
-    });
-  }),
-);
+export const Edge$outboundSchema: z.ZodMiniType<Edge$Outbound, Edge> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        toCardId: z.optional(z.string()),
+        toNodeId: z.optional(z.string()),
+        edgeType: z.string(),
+        attributes: z.optional(z.record(z.string(), z.any())),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          toCardId: "to_card_id",
+          toNodeId: "to_node_id",
+          edgeType: "edge_type",
+        });
+      }),
+    )
+  );
 
 export function edgeToJSON(edge: Edge): string {
   return JSON.stringify(Edge$outboundSchema.parse(edge));
@@ -83,29 +86,31 @@ export type CreateNodeRequest$Outbound = {
 export const CreateNodeRequest$outboundSchema: z.ZodMiniType<
   CreateNodeRequest$Outbound,
   CreateNodeRequest
-> = z.pipe(
-  z.object({
-    cardType: z.optional(z.string()),
-    nodeType: z.optional(z.string()),
-    name: z.string(),
-    description: z.optional(z.string()),
-    attributes: z.optional(z.record(z.string(), z.any())),
-    previewUrl: z.optional(z.string()),
-    thumbUrl: z.optional(z.string()),
-    parentId: z.optional(z.nullable(z.string())),
-    visibilityScopes: z.optional(z.array(z.string())),
-    edges: z.optional(z.array(z.lazy(() => Edge$outboundSchema))),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      cardType: "card_type",
-      nodeType: "node_type",
-      previewUrl: "preview_url",
-      thumbUrl: "thumb_url",
-      parentId: "parent_id",
-      visibilityScopes: "visibility_scopes",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      cardType: z.optional(z.string()),
+      nodeType: z.optional(z.string()),
+      name: z.string(),
+      description: z.optional(z.string()),
+      attributes: z.optional(z.record(z.string(), z.any())),
+      previewUrl: z.optional(z.string()),
+      thumbUrl: z.optional(z.string()),
+      parentId: z.optional(z.nullable(z.string())),
+      visibilityScopes: z.optional(z.array(z.string())),
+      edges: z.optional(z.array(z.lazy(() => Edge$outboundSchema))),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        cardType: "card_type",
+        nodeType: "node_type",
+        previewUrl: "preview_url",
+        thumbUrl: "thumb_url",
+        parentId: "parent_id",
+        visibilityScopes: "visibility_scopes",
+      });
+    }),
+  )
 );
 
 export function createNodeRequestToJSON(
@@ -120,10 +125,12 @@ export function createNodeRequestToJSON(
 export const CreateNodeResponse$inboundSchema: z.ZodMiniType<
   CreateNodeResponse,
   unknown
-> = z.object({
-  node: z.record(z.string(), z.any()),
-  card: z.record(z.string(), z.any()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    node: z.record(z.string(), z.any()),
+    card: z.record(z.string(), z.any()),
+  })
+);
 
 export function createNodeResponseFromJSON(
   jsonString: string,

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import * as openEnums from "../../types/enums.js";
 import { OpenEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
@@ -58,11 +58,13 @@ export type EstimateGenerationRequest$Outbound = {
 export const EstimateGenerationRequest$outboundSchema: z.ZodMiniType<
   EstimateGenerationRequest$Outbound,
   EstimateGenerationRequest
-> = z.object({
-  model: z.string(),
-  prompt: z.string(),
-  duration: z.optional(z.int()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    model: z.string(),
+    prompt: z.string(),
+    duration: z.optional(z.int()),
+  })
+);
 
 export function estimateGenerationRequestToJSON(
   estimateGenerationRequest: EstimateGenerationRequest,
@@ -76,39 +78,43 @@ export function estimateGenerationRequestToJSON(
 export const EstimateGenerationKind$inboundSchema: z.ZodMiniType<
   EstimateGenerationKind,
   unknown
-> = openEnums.inboundSchema(EstimateGenerationKind);
+> = /* @__PURE__ */ lazySchema$(() =>
+  openEnums.inboundSchema(EstimateGenerationKind)
+);
 
 /** @internal */
 export const ReasonsBlocked$inboundSchema: z.ZodMiniType<
   ReasonsBlocked,
   unknown
-> = openEnums.inboundSchema(ReasonsBlocked);
+> = /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(ReasonsBlocked));
 
 /** @internal */
 export const EstimateGenerationResponse$inboundSchema: z.ZodMiniType<
   EstimateGenerationResponse,
   unknown
-> = z.pipe(
-  z.object({
-    credits: types.number(),
-    usd: types.number(),
-    estimated_seconds: types.number(),
-    model: types.string(),
-    kind: types.optional(EstimateGenerationKind$inboundSchema),
-    would_succeed: types.boolean(),
-    reasons_blocked: z.array(ReasonsBlocked$inboundSchema),
-    current_balance: types.optional(types.number()),
-    spend_cap: z.optional(z.nullable(z.record(z.string(), z.any()))),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "estimated_seconds": "estimatedSeconds",
-      "would_succeed": "wouldSucceed",
-      "reasons_blocked": "reasonsBlocked",
-      "current_balance": "currentBalance",
-      "spend_cap": "spendCap",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      credits: types.number(),
+      usd: types.number(),
+      estimated_seconds: types.number(),
+      model: types.string(),
+      kind: types.optional(EstimateGenerationKind$inboundSchema),
+      would_succeed: types.boolean(),
+      reasons_blocked: z.array(ReasonsBlocked$inboundSchema),
+      current_balance: types.optional(types.number()),
+      spend_cap: z.optional(z.nullable(z.record(z.string(), z.any()))),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "estimated_seconds": "estimatedSeconds",
+        "would_succeed": "wouldSucceed",
+        "reasons_blocked": "reasonsBlocked",
+        "current_balance": "currentBalance",
+        "spend_cap": "spendCap",
+      });
+    }),
+  )
 );
 
 export function estimateGenerationResponseFromJSON(

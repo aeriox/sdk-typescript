@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as models from "../index.js";
 
 export type ApplyPrismRequestBody = {
@@ -28,19 +29,21 @@ export type ApplyPrismRequestBody$Outbound = {
 export const ApplyPrismRequestBody$outboundSchema: z.ZodMiniType<
   ApplyPrismRequestBody$Outbound,
   ApplyPrismRequestBody
-> = z.pipe(
-  z.object({
-    assetId: z.optional(z.string()),
-    imageParams: z.optional(models.GenerateImageRequest$outboundSchema),
-    videoParams: z.optional(models.GenerateVideoRequest$outboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      assetId: "asset_id",
-      imageParams: "image_params",
-      videoParams: "video_params",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      assetId: z.optional(z.string()),
+      imageParams: z.optional(models.GenerateImageRequest$outboundSchema),
+      videoParams: z.optional(models.GenerateVideoRequest$outboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        assetId: "asset_id",
+        imageParams: "image_params",
+        videoParams: "video_params",
+      });
+    }),
+  )
 );
 
 export function applyPrismRequestBodyToJSON(
@@ -61,10 +64,12 @@ export type ApplyPrismRequest$Outbound = {
 export const ApplyPrismRequest$outboundSchema: z.ZodMiniType<
   ApplyPrismRequest$Outbound,
   ApplyPrismRequest
-> = z.object({
-  id: z.string(),
-  body: z.lazy(() => ApplyPrismRequestBody$outboundSchema),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+    body: z.lazy(() => ApplyPrismRequestBody$outboundSchema),
+  })
+);
 
 export function applyPrismRequestToJSON(
   applyPrismRequest: ApplyPrismRequest,

@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -31,19 +31,21 @@ export type GetMeResponse = {
 };
 
 /** @internal */
-export const Workspace$inboundSchema: z.ZodMiniType<Workspace, unknown> = z
-  .pipe(
-    z.object({
-      id: types.optional(types.string()),
-      name: types.optional(types.string()),
-      plan: types.optional(types.string()),
-      created_at: types.optional(types.date()),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "created_at": "createdAt",
-      });
-    }),
+export const Workspace$inboundSchema: z.ZodMiniType<Workspace, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        id: types.optional(types.string()),
+        name: types.optional(types.string()),
+        plan: types.optional(types.string()),
+        created_at: types.optional(types.date()),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "created_at": "createdAt",
+        });
+      }),
+    )
   );
 
 export function workspaceFromJSON(
@@ -57,18 +59,21 @@ export function workspaceFromJSON(
 }
 
 /** @internal */
-export const ApiKey$inboundSchema: z.ZodMiniType<ApiKey, unknown> = z.pipe(
-  z.object({
-    prefix: types.optional(types.string()),
-    scopes: types.optional(z.array(types.string())),
-    daily_spend_cap_usd: z.optional(z.nullable(types.number())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "daily_spend_cap_usd": "dailySpendCapUsd",
-    });
-  }),
-);
+export const ApiKey$inboundSchema: z.ZodMiniType<ApiKey, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        prefix: types.optional(types.string()),
+        scopes: types.optional(z.array(types.string())),
+        daily_spend_cap_usd: z.optional(z.nullable(types.number())),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "daily_spend_cap_usd": "dailySpendCapUsd",
+        });
+      }),
+    )
+  );
 
 export function apiKeyFromJSON(
   jsonString: string,
@@ -84,16 +89,18 @@ export function apiKeyFromJSON(
 export const GetMeResponse$inboundSchema: z.ZodMiniType<
   GetMeResponse,
   unknown
-> = z.pipe(
-  z.object({
-    workspace: z.lazy(() => Workspace$inboundSchema),
-    api_key: z.lazy(() => ApiKey$inboundSchema),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "api_key": "apiKey",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      workspace: z.lazy(() => Workspace$inboundSchema),
+      api_key: z.lazy(() => ApiKey$inboundSchema),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "api_key": "apiKey",
+      });
+    }),
+  )
 );
 
 export function getMeResponseFromJSON(

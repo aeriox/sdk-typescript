@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
 
@@ -29,9 +29,11 @@ export type GetWalletRequest$Outbound = {
 export const GetWalletRequest$outboundSchema: z.ZodMiniType<
   GetWalletRequest$Outbound,
   GetWalletRequest
-> = z.object({
-  limit: z._default(z.int(), 20),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    limit: z._default(z.int(), 20),
+  })
+);
 
 export function getWalletRequestToJSON(
   getWalletRequest: GetWalletRequest,
@@ -45,16 +47,18 @@ export function getWalletRequestToJSON(
 export const GetWalletResponse$inboundSchema: z.ZodMiniType<
   GetWalletResponse,
   unknown
-> = z.pipe(
-  z.object({
-    balance: z.record(z.string(), z.any()),
-    recent_transactions: z.array(z.record(z.string(), z.any())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "recent_transactions": "recentTransactions",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      balance: z.record(z.string(), z.any()),
+      recent_transactions: z.array(z.record(z.string(), z.any())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "recent_transactions": "recentTransactions",
+      });
+    }),
+  )
 );
 
 export function getWalletResponseFromJSON(
