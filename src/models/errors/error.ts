@@ -3,6 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
+import { lazySchema as lazySchema$ } from "../../lib/schemas.js";
 import * as models from "../index.js";
 import { AerioxError } from "./aeriox-error.js";
 
@@ -37,18 +38,23 @@ export class ErrorT extends AerioxError {
 }
 
 /** @internal */
-export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> = z.pipe(
-  z.object({
-    error: z.lazy(() => models.ErrorT$inboundSchema),
-    request$: z.custom<Request>(x => x instanceof Request),
-    response$: z.custom<Response>(x => x instanceof Response),
-    body$: z.string(),
-  }),
-  z.transform((v) => {
-    return new ErrorT(v, {
-      request: v.request$,
-      response: v.response$,
-      body: v.body$,
-    });
-  }),
-);
+export const ErrorT$inboundSchema: z.ZodMiniType<ErrorT, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        error: z.lazy(() => models.ErrorT$inboundSchema),
+        request$: z.custom<Request>(x => x instanceof Request),
+        response$: z.custom<Response>(x => x instanceof Response),
+        body$: z.string(),
+      }),
+      z.transform((v) => {
+        const { request$, response$, body$, ...data } = v;
+
+        return new ErrorT(data, {
+          request: request$,
+          response: response$,
+          body: body$,
+        });
+      }),
+    )
+  );

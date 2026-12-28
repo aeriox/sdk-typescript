@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import * as openEnums from "../../types/enums.js";
 import { OpenEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
@@ -51,9 +51,11 @@ export type GetGenerationRequest$Outbound = {
 export const GetGenerationRequest$outboundSchema: z.ZodMiniType<
   GetGenerationRequest$Outbound,
   GetGenerationRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function getGenerationRequestToJSON(
   getGenerationRequest: GetGenerationRequest,
@@ -67,33 +69,37 @@ export function getGenerationRequestToJSON(
 export const GetGenerationStatus$inboundSchema: z.ZodMiniType<
   GetGenerationStatus,
   unknown
-> = openEnums.inboundSchema(GetGenerationStatus);
+> = /* @__PURE__ */ lazySchema$(() =>
+  openEnums.inboundSchema(GetGenerationStatus)
+);
 
 /** @internal */
 export const GetGenerationResponse$inboundSchema: z.ZodMiniType<
   GetGenerationResponse,
   unknown
-> = z.pipe(
-  z.object({
-    id: types.string(),
-    status: GetGenerationStatus$inboundSchema,
-    model: types.string(),
-    prompt: types.optional(types.string()),
-    kind: z.optional(z.nullable(types.string())),
-    credits_charged: z.optional(z.nullable(types.number())),
-    asset_urls: types.optional(z.array(types.string())),
-    error: z.optional(z.nullable(types.string())),
-    created_at: types.optional(types.date()),
-    updated_at: z.optional(z.nullable(types.date())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "credits_charged": "creditsCharged",
-      "asset_urls": "assetUrls",
-      "created_at": "createdAt",
-      "updated_at": "updatedAt",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      id: types.string(),
+      status: GetGenerationStatus$inboundSchema,
+      model: types.string(),
+      prompt: types.optional(types.string()),
+      kind: z.optional(z.nullable(types.string())),
+      credits_charged: z.optional(z.nullable(types.number())),
+      asset_urls: types.optional(z.array(types.string())),
+      error: z.optional(z.nullable(types.string())),
+      created_at: types.optional(types.date()),
+      updated_at: z.optional(z.nullable(types.date())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "credits_charged": "creditsCharged",
+        "asset_urls": "assetUrls",
+        "created_at": "createdAt",
+        "updated_at": "updatedAt",
+      });
+    }),
+  )
 );
 
 export function getGenerationResponseFromJSON(

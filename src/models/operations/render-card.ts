@@ -3,7 +3,7 @@
  */
 
 import * as z from "zod/v4-mini";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
 
@@ -28,9 +28,11 @@ export type RenderCardRequest$Outbound = {
 export const RenderCardRequest$outboundSchema: z.ZodMiniType<
   RenderCardRequest$Outbound,
   RenderCardRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function renderCardRequestToJSON(
   renderCardRequest: RenderCardRequest,
@@ -44,10 +46,12 @@ export function renderCardRequestToJSON(
 export const RenderCardResponse$inboundSchema: z.ZodMiniType<
   RenderCardResponse,
   unknown
-> = z.object({
-  card: z.record(z.string(), z.any()),
-  rendered: z.record(z.string(), z.any()),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    card: z.record(z.string(), z.any()),
+    rendered: z.record(z.string(), z.any()),
+  })
+);
 
 export function renderCardResponseFromJSON(
   jsonString: string,

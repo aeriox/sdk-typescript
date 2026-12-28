@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { ClosedEnum } from "../../types/enums.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
@@ -36,8 +36,8 @@ export type ListNodesResponse = {
 };
 
 /** @internal */
-export const GlobalsOnly$outboundSchema: z.ZodMiniEnum<typeof GlobalsOnly> = z
-  .enum(GlobalsOnly);
+export const GlobalsOnly$outboundSchema: z.ZodMiniEnum<typeof GlobalsOnly> =
+  /* @__PURE__ */ lazySchema$(() => z.enum(GlobalsOnly));
 
 /** @internal */
 export type ListNodesRequest$Outbound = {
@@ -53,21 +53,23 @@ export type ListNodesRequest$Outbound = {
 export const ListNodesRequest$outboundSchema: z.ZodMiniType<
   ListNodesRequest$Outbound,
   ListNodesRequest
-> = z.pipe(
-  z.object({
-    type: z.optional(z.string()),
-    scope: z.optional(z.string()),
-    globalsOnly: z.optional(GlobalsOnly$outboundSchema),
-    parentId: z.optional(z.string()),
-    limit: z._default(z.int(), 50),
-    offset: z._default(z.int(), 0),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      globalsOnly: "globals_only",
-      parentId: "parent_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      type: z.optional(z.string()),
+      scope: z.optional(z.string()),
+      globalsOnly: z.optional(GlobalsOnly$outboundSchema),
+      parentId: z.optional(z.string()),
+      limit: z._default(z.int(), 50),
+      offset: z._default(z.int(), 0),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        globalsOnly: "globals_only",
+        parentId: "parent_id",
+      });
+    }),
+  )
 );
 
 export function listNodesRequestToJSON(
@@ -82,13 +84,15 @@ export function listNodesRequestToJSON(
 export const ListNodesResponse$inboundSchema: z.ZodMiniType<
   ListNodesResponse,
   unknown
-> = z.object({
-  nodes: z.array(z.record(z.string(), z.any())),
-  cards: z.array(z.record(z.string(), z.any())),
-  count: types.number(),
-  limit: types.number(),
-  offset: types.number(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    nodes: z.array(z.record(z.string(), z.any())),
+    cards: z.array(z.record(z.string(), z.any())),
+    count: types.number(),
+    limit: types.number(),
+    offset: types.number(),
+  })
+);
 
 export function listNodesResponseFromJSON(
   jsonString: string,

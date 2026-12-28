@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -31,9 +31,11 @@ export type RotateApiKeyRequest$Outbound = {
 export const RotateApiKeyRequest$outboundSchema: z.ZodMiniType<
   RotateApiKeyRequest$Outbound,
   RotateApiKeyRequest
-> = z.object({
-  id: z.string(),
-});
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.object({
+    id: z.string(),
+  })
+);
 
 export function rotateApiKeyRequestToJSON(
   rotateApiKeyRequest: RotateApiKeyRequest,
@@ -47,19 +49,21 @@ export function rotateApiKeyRequestToJSON(
 export const RotateApiKeyResponse$inboundSchema: z.ZodMiniType<
   RotateApiKeyResponse,
   unknown
-> = z.pipe(
-  z.object({
-    new_key: types.string(),
-    new_key_id: types.string(),
-    old_expires_at: z.optional(z.nullable(types.date())),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "new_key": "newKey",
-      "new_key_id": "newKeyId",
-      "old_expires_at": "oldExpiresAt",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      new_key: types.string(),
+      new_key_id: types.string(),
+      old_expires_at: z.optional(z.nullable(types.date())),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "new_key": "newKey",
+        "new_key_id": "newKeyId",
+        "old_expires_at": "oldExpiresAt",
+      });
+    }),
+  )
 );
 
 export function rotateApiKeyResponseFromJSON(

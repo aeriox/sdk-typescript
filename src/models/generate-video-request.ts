@@ -4,6 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
+import { lazySchema as lazySchema$ } from "../lib/schemas.js";
 
 export type GenerateVideoRequest = {
   model: string;
@@ -32,27 +33,29 @@ export type GenerateVideoRequest$Outbound = {
 export const GenerateVideoRequest$outboundSchema: z.ZodMiniType<
   GenerateVideoRequest$Outbound,
   GenerateVideoRequest
-> = z.pipe(
-  z.object({
-    model: z.string(),
-    prompt: z.string(),
-    imageUrl: z.optional(z.string()),
-    durationS: z.optional(z.int()),
-    withAudio: z._default(z.boolean(), false),
-    motionId: z.optional(z.string()),
-    characterId: z.optional(z.string()),
-    prismId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      imageUrl: "image_url",
-      durationS: "duration_s",
-      withAudio: "with_audio",
-      motionId: "motion_id",
-      characterId: "character_id",
-      prismId: "prism_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      model: z.string(),
+      prompt: z.string(),
+      imageUrl: z.optional(z.string()),
+      durationS: z.optional(z.int()),
+      withAudio: z._default(z.boolean(), false),
+      motionId: z.optional(z.string()),
+      characterId: z.optional(z.string()),
+      prismId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        imageUrl: "image_url",
+        durationS: "duration_s",
+        withAudio: "with_audio",
+        motionId: "motion_id",
+        characterId: "character_id",
+        prismId: "prism_id",
+      });
+    }),
+  )
 );
 
 export function generateVideoRequestToJSON(

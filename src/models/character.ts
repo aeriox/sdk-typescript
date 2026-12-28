@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../lib/primitives.js";
-import { safeParse } from "../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../lib/schemas.js";
 import * as openEnums from "../types/enums.js";
 import { OpenEnum } from "../types/enums.js";
 import { Result as SafeParseResult } from "../types/fp.js";
@@ -32,27 +32,29 @@ export type Character = {
 export const CharacterStatus$inboundSchema: z.ZodMiniType<
   CharacterStatus,
   unknown
-> = openEnums.inboundSchema(CharacterStatus);
+> = /* @__PURE__ */ lazySchema$(() => openEnums.inboundSchema(CharacterStatus));
 
 /** @internal */
-export const Character$inboundSchema: z.ZodMiniType<Character, unknown> = z
-  .pipe(
-    z.object({
-      id: types.string(),
-      name: types.string(),
-      status: CharacterStatus$inboundSchema,
-      image_urls: types.optional(z.array(types.string())),
-      attributes: types.optional(z.record(z.string(), z.any())),
-      voice_id: z.optional(z.nullable(types.string())),
-      created_at: types.date(),
-    }),
-    z.transform((v) => {
-      return remap$(v, {
-        "image_urls": "imageUrls",
-        "voice_id": "voiceId",
-        "created_at": "createdAt",
-      });
-    }),
+export const Character$inboundSchema: z.ZodMiniType<Character, unknown> =
+  /* @__PURE__ */ lazySchema$(() =>
+    z.pipe(
+      z.object({
+        id: types.string(),
+        name: types.string(),
+        status: CharacterStatus$inboundSchema,
+        image_urls: types.optional(z.array(types.string())),
+        attributes: types.optional(z.record(z.string(), z.any())),
+        voice_id: z.optional(z.nullable(types.string())),
+        created_at: types.date(),
+      }),
+      z.transform((v) => {
+        return remap$(v, {
+          "image_urls": "imageUrls",
+          "voice_id": "voiceId",
+          "created_at": "createdAt",
+        });
+      }),
+    )
   );
 
 export function characterFromJSON(

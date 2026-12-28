@@ -4,7 +4,7 @@
 
 import * as z from "zod/v4-mini";
 import { remap as remap$ } from "../../lib/primitives.js";
-import { safeParse } from "../../lib/schemas.js";
+import { lazySchema as lazySchema$, safeParse } from "../../lib/schemas.js";
 import { Result as SafeParseResult } from "../../types/fp.js";
 import * as types from "../../types/primitives.js";
 import { SDKValidationError } from "../errors/sdk-validation-error.js";
@@ -35,17 +35,19 @@ export type TopUpWalletRequest$Outbound = {
 export const TopUpWalletRequest$outboundSchema: z.ZodMiniType<
   TopUpWalletRequest$Outbound,
   TopUpWalletRequest
-> = z.pipe(
-  z.object({
-    amountUsd: z.number(),
-    paymentMethodId: z.optional(z.string()),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      amountUsd: "amount_usd",
-      paymentMethodId: "payment_method_id",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      amountUsd: z.number(),
+      paymentMethodId: z.optional(z.string()),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        amountUsd: "amount_usd",
+        paymentMethodId: "payment_method_id",
+      });
+    }),
+  )
 );
 
 export function topUpWalletRequestToJSON(
@@ -60,22 +62,24 @@ export function topUpWalletRequestToJSON(
 export const TopUpWalletResponse$inboundSchema: z.ZodMiniType<
   TopUpWalletResponse,
   unknown
-> = z.pipe(
-  z.object({
-    payment_intent_id: types.string(),
-    client_secret: z.optional(z.nullable(types.string())),
-    status: types.string(),
-    amount_usd: types.number(),
-    next_action: z.optional(z.nullable(z.record(z.string(), z.any()))),
-  }),
-  z.transform((v) => {
-    return remap$(v, {
-      "payment_intent_id": "paymentIntentId",
-      "client_secret": "clientSecret",
-      "amount_usd": "amountUsd",
-      "next_action": "nextAction",
-    });
-  }),
+> = /* @__PURE__ */ lazySchema$(() =>
+  z.pipe(
+    z.object({
+      payment_intent_id: types.string(),
+      client_secret: z.optional(z.nullable(types.string())),
+      status: types.string(),
+      amount_usd: types.number(),
+      next_action: z.optional(z.nullable(z.record(z.string(), z.any()))),
+    }),
+    z.transform((v) => {
+      return remap$(v, {
+        "payment_intent_id": "paymentIntentId",
+        "client_secret": "clientSecret",
+        "amount_usd": "amountUsd",
+        "next_action": "nextAction",
+      });
+    }),
+  )
 );
 
 export function topUpWalletResponseFromJSON(
